@@ -143,6 +143,23 @@ flowchart TB
 
 If the website can't be reached, the board waits a little longer after each failed attempt, up to a minute.
 
+## Updating a board over Wi-Fi
+
+The panel carries the boards' software with it. When a board has an older version, the Picos page offers an update.
+
+```mermaid
+flowchart TD
+    a["Panel sends the new files"] --> b{"All checksums right?"}
+    b -- "no" --> stay["Nothing changes"]
+    b -- "yes" --> c["Set aside next to the old files,<br/>then restart"]
+    c --> d["At the start, swap old and new"]
+    d --> e{"Online within 3 minutes?"}
+    e -- "yes" --> f["Delete the old files"]
+    e -- "no, or it cannot start" --> g["Restart and swap back"]
+```
+
+Only files that differ are written. The swap is a list of small steps, and each one can tell whether it was already done, so a power cut in the middle is harmless: the next start continues where the last one ended. A test cuts the power at every single step to check this. The one exception is the first update from version 2.0.0, which has a few milliseconds while the start-up file itself is replaced.
+
 ## Running scripts by the clock
 
 A Pico has no clock that survives a power cut. It gets the time from the website instead: every answer carries it, signed like everything else.

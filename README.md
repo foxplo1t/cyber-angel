@@ -12,7 +12,7 @@ This page explains what the project does, why I built it and how it works. The s
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 79 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 86 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -173,6 +173,7 @@ flowchart LR
 | --- | --- |
 | **The board can only do one thing at a time.** A script with an endless loop would cut it off from the website, and Stop would never arrive. | Before a script runs, a tiny check-in is added to every loop. Lines are never added or moved, so errors still show the right line number. |
 | **The board is behind a router nobody can reach.** | The board makes the call and keeps one connection open. It asks often while someone is watching and rarely when no one is. |
+| **An update sent over Wi-Fi could break a board nobody can reach.** | The new version is checked before it is used, and it has three minutes to get online. If it fails, the board puts the old version back. A test cuts the power at every step of the swap. |
 | **Memory is very small.** A whole file and its encrypted copy don't fit. | Files are encrypted, sent and received in pieces of 1,456 bytes, while scripts keep running. |
 | **The board doesn't know the time**, but messages expire after 30 seconds. | Every signed answer includes the website's time. The board corrects itself and tries again. The same clock drives the timers. |
 | **An ESP32-C6 can't show up as a USB drive**, so files can't simply be copied to it. | The installer talks to the board's Python console over the cable, sends only the files that changed, and compares checksums at the end. |
@@ -183,13 +184,14 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-79 automated tests run on top of it. Among other things they:
+86 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
 - guess passwords until the site locks them out
 - run several boards at once, to check that they never mix
 - compare the encryption with published reference results
+- send a broken update to a board, and check that it recovers by itself
 - use the page in a real browser, to check that unsaved work is never lost
 - open every page at phone sizes, to check that everything fits and every control has a name
 
