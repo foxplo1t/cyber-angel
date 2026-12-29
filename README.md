@@ -1,0 +1,196 @@
+# Cyber Angel
+
+**A website that remote-controls a group of Raspberry Pi Pico 2 W boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. A board can also act as a USB keyboard and mouse.
+
+![The Scripts page: a file list and editor on the right, the board's live console on the left](images/run-python.png)
+
+This page explains what the project does, why I built it and how it works. The source code is in a private repository.
+
+| | |
+| --- | --- |
+| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W, a small Wi-Fi microcontroller |
+| **On the server** | PHP 8 and SQLite, with no framework |
+| **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
+| **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
+| **Tests** | 49 automated tests that run the real website code against simulated boards |
+
+**Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
+
+More detail: [how it works, step by step](docs/how-it-works.md) and [the security design](docs/security.md).
+
+## Why I built it
+
+**To control my boards from anywhere.** Changing a script on a microcontroller usually means finding it, plugging it into a computer and opening an editor. I wanted to do all of that from my phone, wherever I was, and see what the script prints while it runs.
+
+**To automate tasks.** A board that can type, click and run on a schedule of its own can take over small repetitive jobs. It works even on a computer where nothing can be installed, because the computer only sees a keyboard.
+
+## How it works
+
+The boards call the website. Nothing ever calls a board, so there is no router to configure and no port to open at home.
+
+```mermaid
+flowchart LR
+    phone["Phone"]
+    laptop["Computer"]
+    subgraph server["Web server"]
+        site["Website<br/>PHP"]
+        db[("SQLite")]
+        site <--> db
+    end
+    subgraph home["Any Wi-Fi network"]
+        a["Pico 1"]
+        b["Pico 2"]
+        c["Pico 3"]
+    end
+    pc["Computer it is<br/>plugged into"]
+    phone -- "encrypted" --> site
+    laptop -- "encrypted" --> site
+    a -- "encrypted" --> site
+    b -- "encrypted" --> site
+    c -- "encrypted" --> site
+    a -. "USB keyboard and mouse" .-> pc
+```
+
+- **The website is a remote control.** It passes commands and output along. Scripts and Wi-Fi settings are stored on each board.
+- **Each board is independent.** A script on one keeps running while you look at another.
+- **Commands never arrive late.** If a board is offline, the website refuses the command. A Run can't be saved up and go off hours later.
+
+This is what happens when you press Run:
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant Browser
+    participant Website
+    participant Pico
+    loop every 0.6 s while you watch, every 4 s otherwise
+        Pico->>Website: Anything for me? Here is my news.
+        Website-->>Pico: Nothing yet
+    end
+    You->>Browser: Press Run
+    Browser->>Website: Run hello.py on this Pico
+    Pico->>Website: Anything for me?
+    Website-->>Pico: Run hello.py
+    Pico->>Website: Started
+    Website-->>Browser: Started
+    loop while the script runs
+        Pico->>Website: New output
+        Browser->>Website: Any news?
+        Website-->>Browser: New output
+    end
+```
+
+## A tour
+
+Every screenshot was taken in the project's simulator, which runs the real website code with pretend boards. The names, networks and addresses in them are made up.
+
+### Signing in
+
+One password protects the whole site. The winged figure is ASCII art, drawn live on the graphics card.
+
+![The sign-in screen, white on black](images/sign-in.png)
+
+### Scripts and the live console
+
+The right side has the files on the selected board and an editor. The left side is that board's console. Scripts can ask questions, as `hello.py` does in the first picture, and you can type single lines of Python straight to the board.
+
+When a script fails, the console highlights the error with the right line number:
+
+![A failed script, with the Python error highlighted in the console](images/error.png)
+
+### Several boards
+
+Every board has a name, and the list shows which are online and what they are running. Here one is idle, one is busy and one has just been unplugged.
+
+![The Picos page with three boards: online, running a script, and offline](images/picos.png)
+
+### Adding a board
+
+A new board is paired with a code that works once, for 15 minutes. An installer puts the software on the board and trades that code for a key that only this board has.
+
+![A one-time pairing code](images/pairing.png)
+
+### Wi-Fi
+
+Wi-Fi is handled the way a phone does it: search, join, and remember networks. The board tries a new network and goes back to the old one if that fails.
+
+![The Wi-Fi page with connection details and nearby networks](images/wifi.png)
+
+### Signed-in devices
+
+Every signed-in browser is listed and can be signed out from here. Changing the password signs out all the others.
+
+![The Account page](images/account.png)
+
+### On a phone
+
+The same page adapts to a phone and can be added to the home screen, where it opens like an app.
+
+![Four phone screens: scripts, editor, console and boards](images/phones.png)
+
+## BadUSB: the board as a keyboard
+
+Computers trust keyboards. A USB device that says it is a keyboard can start typing immediately, with no driver and no question asked. In security this is called **BadUSB**, and the best-known tool of this kind is the USB Rubber Ducky.
+
+Cyber Angel runs scripts in the same language, DuckyScript 1, as well as Python scripts that control the keyboard, mouse and media keys. This one opens Notepad and types a message:
+
+![A DuckyScript file that opens Notepad and types a message](images/keystrokes.png)
+
+I use it for automation. It also shows clearly why an unknown USB device is a risk, and why companies restrict which ones may be connected.
+
+**Used responsibly:** the project includes only harmless examples, such as opening Notepad, opening a website, locking the screen and moving the mouse. It has no attack scripts and nothing that hides what it does. It is meant only for computers you own or have permission to test.
+
+## Security
+
+The website can make a board type on a computer, so a stranger must never be able to send it a command.
+
+- **Every message is encrypted and signed** by the project itself, on top of whatever the web address provides.
+- **Changed messages are refused**, and a recorded message can't be sent a second time.
+- **Every board and browser has its own key.** Removing one ends its access and leaves the others alone.
+- **Passwords are stored only as a hash**, and guessing is slowed down and then blocked.
+
+```mermaid
+flowchart LR
+    m["Message"] --> e["Encrypt<br/>AES-256"]
+    e --> s["Sign<br/>HMAC-SHA256"]
+    s --> n{{"Network"}}
+    n --> v{"Signature right?<br/>Recent? Never<br/>seen before?"}
+    v -- "yes" --> d["Decrypt<br/>and carry out"]
+    v -- "no" --> r["Refuse"]
+```
+
+[The security design](docs/security.md) covers the details, including what it does not protect against.
+
+## Problems I had to solve
+
+| Problem | Solution |
+| --- | --- |
+| **The board can only do one thing at a time.** A script with an endless loop would cut it off from the website, and Stop would never arrive. | Before a script runs, a tiny check-in is added to every loop. Lines are never added or moved, so errors still show the right line number. |
+| **The board is behind a router nobody can reach.** | The board makes the call and keeps one connection open. It asks often while someone is watching and rarely when no one is. |
+| **Memory is very small.** A whole file and its encrypted copy don't fit. | Files are encrypted, sent and received in pieces of 1,456 bytes, while scripts keep running. |
+| **The board doesn't know the time**, but messages expire after 30 seconds. | Every signed answer includes the website's time. The board corrects itself and tries again. |
+| **A bad start-up script could lock you out.** | A script that crashed the board is skipped at the next start. A board that can't get online shows up as a USB drive, so its settings can be repaired. |
+| **Scripts found online are often written for MicroPython**, a different Python for the same board. | Small stand-in modules translate the most common MicroPython features, so many of those scripts run unchanged. |
+
+## Testing
+
+The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
+
+49 automated tests run on top of it. Among other things they:
+
+- change, replay and listen in on messages, to check that these attacks fail
+- cut the connection, and check that nothing is lost or done twice
+- guess passwords until the site locks them out
+- run several boards at once, to check that they never mix
+- compare the encryption with published reference results
+
+## Limits
+
+- **Wi-Fi:** the board supports 2.4 GHz networks only.
+- **One script at a time** runs on each board.
+- **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security.md#what-it-does-not-protect-against).
+- **DuckyScript 3** features, such as variables and conditions, aren't supported.
+
+---
+
+The fonts are [Departure Mono](https://departuremono.com) and Jacquard 24, both under the SIL Open Font License. The angel is based on a picture I found online and is not my own artwork; if it is yours, please open an issue and I will credit or remove it. Raspberry Pi is a trademark of Raspberry Pi Ltd, and this project is not affiliated with it.
