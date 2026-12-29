@@ -64,6 +64,8 @@ sequenceDiagram
 
 ![The page that shows a pairing code](../images/pairing.png)
 
+An ESP32-C6 never shows up as a drive, so the installer talks to its console over the USB cable instead. It copies the board's files to a temporary folder, does the same steps there as for a Pico, sends back only what changed, and compares checksums at the end.
+
 ## Sending a command
 
 The website can't call a board, so it leaves the command where the board will find it at its next check-in.
@@ -140,6 +142,23 @@ flowchart TB
 ```
 
 If the website can't be reached, the board waits a little longer after each failed attempt, up to a minute.
+
+## Running scripts by the clock
+
+A Pico has no clock that survives a power cut. It gets the time from the website instead: every answer carries it, signed like everything else.
+
+```mermaid
+flowchart TD
+    sync["Website answers:<br/>the time, and the hours<br/>your zone is ahead"] --> due{"Is a timer due?"}
+    due -- "no" --> sync
+    due -- "yes" --> busy{"Is a script<br/>running?"}
+    busy -- "no" --> run["Run it"]
+    busy -- "yes" --> wait{"Free within<br/>10 minutes?"}
+    wait -- "yes" --> run
+    wait -- "no" --> skip["Skip it, and say so<br/>in the console"]
+```
+
+The timers are stored on the Pico, so they work with every browser closed, and go on if the Wi-Fi drops. The website works out the time zone, because it knows the rules for summer time and a small board does not. When the clocks go back and an hour happens twice, a daily timer still runs once.
 
 ## Keystroke scripts
 

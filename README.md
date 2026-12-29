@@ -1,6 +1,6 @@
 # Cyber Angel
 
-**A website that remote-controls a group of Raspberry Pi Pico 2 W boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. A board can also act as a USB keyboard and mouse.
+**A website that remote-controls a group of Raspberry Pi Pico 2 W boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. Scripts can also run by the clock, and a board can act as a USB keyboard and mouse.
 
 ![The Scripts page: a file list and editor on the right, the board's live console on the left](images/run-python.png)
 
@@ -8,11 +8,11 @@ This page explains what the project does, why I built it and how it works. The s
 
 | | |
 | --- | --- |
-| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W, a small Wi-Fi microcontroller |
+| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W, a small Wi-Fi microcontroller. ESP32-C6 boards are supported too, tested in simulation so far |
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 49 automated tests that run the real website code against simulated boards |
+| **Tests** | 79 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -22,7 +22,7 @@ More detail: [how it works, step by step](docs/how-it-works.md) and [the securit
 
 **To control my boards from anywhere.** Changing a script on a microcontroller usually means finding it, plugging it into a computer and opening an editor. I wanted to do all of that from my phone, wherever I was, and see what the script prints while it runs.
 
-**To automate tasks.** A board that can type, click and run on a schedule of its own can take over small repetitive jobs. It works even on a computer where nothing can be installed, because the computer only sees a keyboard.
+**To automate tasks.** A board that can type, click and run scripts at set times can take over small repetitive jobs. It works even on a computer where nothing can be installed, because the computer only sees a keyboard.
 
 ## How it works
 
@@ -94,9 +94,15 @@ One password protects the whole site. The winged figure is ASCII art, drawn live
 
 The right side has the files on the selected board and an editor. The left side is that board's console. Scripts can ask questions, as `hello.py` does in the first picture, and you can type single lines of Python straight to the board.
 
-When a script fails, the console highlights the error with the right line number:
+When a script fails, the console highlights the error with the right line number. Clicking it opens the script at that line:
 
 ![A failed script, with the Python error highlighted in the console](images/error.png)
+
+### Timers
+
+A script can run at a time on chosen days, or again and again. The board keeps its own timers, so they work with every browser closed.
+
+![Two timers for a script: weekdays at 07:30 and every 30 minutes](images/timers.png)
 
 ### Several boards
 
@@ -168,7 +174,8 @@ flowchart LR
 | **The board can only do one thing at a time.** A script with an endless loop would cut it off from the website, and Stop would never arrive. | Before a script runs, a tiny check-in is added to every loop. Lines are never added or moved, so errors still show the right line number. |
 | **The board is behind a router nobody can reach.** | The board makes the call and keeps one connection open. It asks often while someone is watching and rarely when no one is. |
 | **Memory is very small.** A whole file and its encrypted copy don't fit. | Files are encrypted, sent and received in pieces of 1,456 bytes, while scripts keep running. |
-| **The board doesn't know the time**, but messages expire after 30 seconds. | Every signed answer includes the website's time. The board corrects itself and tries again. |
+| **The board doesn't know the time**, but messages expire after 30 seconds. | Every signed answer includes the website's time. The board corrects itself and tries again. The same clock drives the timers. |
+| **An ESP32-C6 can't show up as a USB drive**, so files can't simply be copied to it. | The installer talks to the board's Python console over the cable, sends only the files that changed, and compares checksums at the end. |
 | **A bad start-up script could lock you out.** | A script that crashed the board is skipped at the next start. A board that can't get online shows up as a USB drive, so its settings can be repaired. |
 | **Scripts found online are often written for MicroPython**, a different Python for the same board. | Small stand-in modules translate the most common MicroPython features, so many of those scripts run unchanged. |
 
@@ -176,18 +183,21 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-49 automated tests run on top of it. Among other things they:
+79 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
 - guess passwords until the site locks them out
 - run several boards at once, to check that they never mix
 - compare the encryption with published reference results
+- use the page in a real browser, to check that unsaved work is never lost
+- open every page at phone sizes, to check that everything fits and every control has a name
 
 ## Limits
 
 - **Wi-Fi:** the board supports 2.4 GHz networks only.
 - **One script at a time** runs on each board.
+- **An ESP32-C6 can't act as a USB keyboard or mouse**, because of how the chip is built. Everything else works the same, but I have only tested it on a simulated board.
 - **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security-design.md#what-it-does-not-protect-against).
 - **DuckyScript 3** features, such as variables and conditions, aren't supported.
 
