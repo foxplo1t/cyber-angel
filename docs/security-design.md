@@ -57,7 +57,7 @@ The website checks in this order, and stops at the first failure:
 2. Is the message at most 30 seconds old?
 3. Has this random number never been used before?
 
-Only then is anything decrypted. I used standard, well-studied building blocks and did not invent an algorithm. The way they are combined into messages is my own, and it has not been reviewed by an outside expert.
+Only then is anything decrypted. I used standard, well-studied building blocks and did not invent an algorithm. The way they are combined into messages is specific to this project and has not been reviewed by an outside expert.
 
 ## What it does not protect against
 

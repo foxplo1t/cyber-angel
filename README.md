@@ -16,7 +16,7 @@ This page explains what the project does, why I built it and how it works. The s
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
-More detail: [how it works, step by step](docs/how-it-works.md) and [the security design](docs/security.md).
+More detail: [how it works, step by step](docs/how-it-works.md) and [the security design](docs/security-design.md).
 
 ## Why I built it
 
@@ -159,7 +159,7 @@ flowchart LR
     v -- "no" --> r["Refuse"]
 ```
 
-[The security design](docs/security.md) covers the details, including what it does not protect against.
+[The security design](docs/security-design.md) covers the details, including what it does not protect against.
 
 ## Problems I had to solve
 
@@ -188,7 +188,7 @@ The whole system can run on one computer without a server or a board. A simulato
 
 - **Wi-Fi:** the board supports 2.4 GHz networks only.
 - **One script at a time** runs on each board.
-- **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security.md#what-it-does-not-protect-against).
+- **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security-design.md#what-it-does-not-protect-against).
 - **DuckyScript 3** features, such as variables and conditions, aren't supported.
 
 ---
