@@ -118,7 +118,7 @@ No line is added or moved, so an error message points to the same line you see i
 
 ![An error on line 6, shown in the console](../images/error.png)
 
-Arduino sketches, JavaScript and Lua go through one more step first. The board reads the script, writes the same program in Python, and keeps that next to the script so the next start is quick. It also keeps a list of which Python line came from which line of the script, so errors still point to the right place.
+Arduino sketches, C, JavaScript, TypeScript, Lua, BASIC and Forth go through one more step first. The board reads the script, writes the same program in Python, and keeps that next to the script so the next start is quick. It also keeps a list of which Python line came from which line of the script, so errors still point to the right place.
 
 ## Starting up and recovering
 
@@ -147,7 +147,7 @@ If the website can't be reached, the board waits a little longer after each fail
 
 ## Updating a board over Wi-Fi
 
-The panel carries the boards' software with it. When a board has an older version, the Picos page offers an update.
+The website holds the boards' software next to the panel. When a board has an older version, the Picos page offers an update. The panel asks the board for checksums of what it has, and sends only the files that differ.
 
 ```mermaid
 flowchart TD

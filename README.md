@@ -1,6 +1,6 @@
 # Cyber Angel
 
-**A website that remote-controls a group of Raspberry Pi Pico 2 W and ESP32 boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. Scripts can be Python, Arduino sketches, JavaScript, Lua or DuckyScript. They can also run by the clock, and a Pico, ESP32-S2 or ESP32-S3 can act as a USB keyboard and mouse.
+**A website that remote-controls a group of Raspberry Pi Pico 2 W and ESP32 boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. Scripts can be Python, Arduino sketches, C, JavaScript, TypeScript, Lua, BASIC, Forth or DuckyScript, or put together from blocks. They can also run by the clock, boards can talk to each other without the internet, and a Pico, ESP32-S2 or ESP32-S3 can act as a USB keyboard and mouse.
 
 ![The Scripts page: a file list and editor on the right, the board's live console on the left](images/run-python.png)
 
@@ -12,9 +12,9 @@ This page explains what the project does, why I built it and how it works. The s
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 258 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 316 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
-**Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
+**Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [Boards that talk to each other](#boards-that-talk-to-each-other) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
 More detail: [how it works, step by step](docs/how-it-works.md) and [the security design](docs/security-design.md).
 
@@ -24,7 +24,7 @@ More detail: [how it works, step by step](docs/how-it-works.md) and [the securit
 
 **To automate tasks.** A board that can type, click and run scripts at set times can take over small repetitive jobs. It works even on a computer where nothing can be installed, because the computer only sees a keyboard.
 
-**The core idea** came from [aloualou56](https://github.com/aloualou56): host the site locally, on the Pico itself, and be able to run multiple programs from it. The first version of Cyber Angel worked that way. Later I moved the site to a server, so that one page can control several boards.
+**The core idea** came from [aloualou56](https://github.com/aloualou56): host the site locally, on the Pico itself, and be able to run multiple programs from it. The first version of Cyber Angel worked that way. Later I moved the site to a server, so that one page can control several boards. Now a board can host the site again as an option, for [a group of boards without the internet](#boards-that-talk-to-each-other), which was also this idea.
 
 ## How it works
 
@@ -112,9 +112,9 @@ A script can ask for its own controls. When it prints `buttons: on, off, blink, 
 
 ![A script with three buttons and a slider in the console](images/buttons.png)
 
-### Five languages
+### Many languages
 
-Scripts can be Python, Arduino sketches, JavaScript, Lua or keystroke scripts (DuckyScript). The board translates sketches, JavaScript and Lua to Python by itself, so nothing has to be compiled or flashed. Small examples show what each language can do:
+Scripts can be Python, Arduino sketches, C with the Pico SDK, JavaScript, TypeScript, Lua, BASIC, Forth or keystroke scripts (DuckyScript). The board translates them to Python by itself, so nothing has to be compiled or flashed. Programs can also be put together from blocks, without typing. Small examples show what each language can do:
 
 ![The examples, with buttons to show one language at a time](images/examples.png)
 
@@ -163,6 +163,23 @@ The panel can be dark too, always or when the device is:
 The same page adapts to a phone and can be added to the home screen, where it opens like an app.
 
 ![Four phone screens: scripts, editor, console and boards](images/phones.png)
+
+## Boards that talk to each other
+
+Boards near each other can form a group that needs no router and no internet. They send each other short messages, for example from a button on one board to a lamp on another. ESP32 boards use **ESP-NOW**, a way to send small packets straight from one radio to another. A Pico doesn't have it, so one board can also make a Wi-Fi network of its own that the others join.
+
+That board can host the whole panel too. A phone joins its Wi-Fi, opens `http://192.168.4.1`, and controls every board of the group.
+
+```mermaid
+flowchart LR
+    phone["Phone"] -- "Wi-Fi of the group" --> host["One board: makes the Wi-Fi<br/>and has the website"]
+    host <-- "Wi-Fi of the group" --> pico["Pico"]
+    host <-- "ESP-NOW" --> esp["ESP32"]
+```
+
+Every message is encrypted and signed, and a recorded one is useless later. It is an option in the installer. So far it is tested with simulated boards only.
+
+The idea of hosting the site on the board is from [aloualou56](https://github.com/aloualou56).
 
 ## BadUSB: the board as a keyboard
 
@@ -214,7 +231,7 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-258 automated tests run on top of it. Among other things they:
+316 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
@@ -230,7 +247,7 @@ The whole system can run on one computer without a server or a board. A simulato
 - **Wi-Fi:** the board supports 2.4 GHz networks only.
 - **One script at a time** runs on each board.
 - **Most ESP32 chips can't act as a USB keyboard or mouse**, because of how they are built. The S2 and S3 can. I have only tested ESP32 boards in simulation.
-- **Arduino sketches, JavaScript and Lua** are translated to Python on the board. Most everyday scripts work, but not every feature of those languages does.
+- **All languages except Python** are translated to Python on the board. Most everyday scripts work, but not every feature of those languages does, and compiled programs are much faster.
 - **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security-design.md#what-it-does-not-protect-against).
 - **DuckyScript 3** features, such as variables and conditions, aren't supported.
 
