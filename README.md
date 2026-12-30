@@ -12,7 +12,7 @@ This page explains what the project does, why I built it and how it works. The s
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 316 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 325 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [Boards that talk to each other](#boards-that-talk-to-each-other) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -114,7 +114,11 @@ A script can ask for its own controls. When it prints `buttons: on, off, blink, 
 
 ### Many languages
 
-Scripts can be Python, Arduino sketches, C with the Pico SDK, JavaScript, TypeScript, Lua, BASIC, Forth or keystroke scripts (DuckyScript). The board translates them to Python by itself, so nothing has to be compiled or flashed. Programs can also be put together from blocks, without typing. Small examples show what each language can do:
+Scripts can be Python, Arduino sketches, C with the Pico SDK, JavaScript, TypeScript, Lua, BASIC, Forth or keystroke scripts (DuckyScript). The board translates them to Python by itself, so nothing has to be compiled or flashed. Programs can also be put together from blocks, without typing:
+
+![A program made of blocks: a button switches the light and tells another board](images/blocks.png)
+
+Small examples show what each language can do:
 
 ![The examples, with buttons to show one language at a time](images/examples.png)
 
@@ -177,6 +181,13 @@ flowchart LR
     host <-- "ESP-NOW" --> esp["ESP32"]
 ```
 
+- **Every language can do it**, blocks too. In Python, `boards.send("lamp on")` is enough.
+- **Timers work without the internet.** The phone tells the board the time when it opens the page, and the boards tell each other.
+- **A script may change a board's Wi-Fi address.** The board joins again by itself, and the group still knows it.
+- **The connection can be tested** from the Picos page: how fast each board answers, and over which radio.
+
+![The panel on a board, with two others nearby that answered in a few milliseconds](images/nearby.png)
+
 Every message is encrypted and signed, and a recorded one is useless later. It is an option in the installer. So far it is tested with simulated boards only.
 
 The idea of hosting the site on the board is from [aloualou56](https://github.com/aloualou56).
@@ -231,7 +242,7 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-316 automated tests run on top of it. Among other things they:
+325 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
