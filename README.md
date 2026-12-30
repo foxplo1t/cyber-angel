@@ -1,6 +1,6 @@
 # Cyber Angel
 
-**A website that remote-controls a group of Raspberry Pi Pico 2 W boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. Scripts can also run by the clock, and a board can act as a USB keyboard and mouse.
+**A website that remote-controls a group of Raspberry Pi Pico 2 W and ESP32 boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. Scripts can be Python, Arduino sketches, JavaScript, Lua or DuckyScript. They can also run by the clock, and a Pico, ESP32-S2 or ESP32-S3 can act as a USB keyboard and mouse.
 
 ![The Scripts page: a file list and editor on the right, the board's live console on the left](images/run-python.png)
 
@@ -8,7 +8,7 @@ This page explains what the project does, why I built it and how it works. The s
 
 | | |
 | --- | --- |
-| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W, a small Wi-Fi microcontroller. ESP32 boards (classic, S2, S3, C3, C5 and C6) are supported too, tested in simulation so far |
+| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W or an ESP32 (classic, S2, S3, C3, C5 or C6), small microcontrollers with Wi-Fi. I use it on a Pico; the ESP32 boards are tested in simulation so far |
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
@@ -41,8 +41,8 @@ flowchart LR
     end
     subgraph home["Any Wi-Fi network"]
         a["Pico 1"]
-        b["Pico 2"]
-        c["Pico 3"]
+        b["ESP32"]
+        c["Pico 2"]
     end
     pc["Computer it is<br/>plugged into"]
     phone -- "encrypted" --> site
