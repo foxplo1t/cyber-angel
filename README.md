@@ -12,7 +12,7 @@ This page explains what the project does, why I built it and how it works. The s
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 176 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 179 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -103,6 +103,12 @@ When a script fails, the console highlights the error with the right line number
 When a script prints numbers, the console can draw them while it runs. Every value gets its own line and scale.
 
 ![Three values of a running script, drawn as lines above the console](images/graph.png)
+
+### Buttons
+
+A script can ask for its own controls. When it prints `buttons: on, off, blink, speed 1-10`, the console shows three buttons and a slider, and pressing one tells the script. That makes a phone a remote control for whatever the board is wired to.
+
+![A script with three buttons and a slider in the console](images/buttons.png)
 
 ### Five languages
 
@@ -196,7 +202,7 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-176 automated tests run on top of it. Among other things they:
+179 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
