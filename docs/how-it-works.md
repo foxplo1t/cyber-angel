@@ -64,7 +64,7 @@ sequenceDiagram
 
 ![The page that shows a pairing code](../images/pairing.png)
 
-An ESP32-C6 never shows up as a drive, so the installer talks to its console over the USB cable instead. It copies the board's files to a temporary folder, does the same steps there as for a Pico, sends back only what changed, and compares checksums at the end.
+Most ESP32 boards never show up as a drive, so the installer talks to its console over the USB cable instead. It copies the board's files to a temporary folder, does the same steps there as for a Pico, sends back only what changed, and compares checksums at the end.
 
 ## Sending a command
 
@@ -117,6 +117,8 @@ flowchart LR
 No line is added or moved, so an error message points to the same line you see in the editor:
 
 ![An error on line 6, shown in the console](../images/error.png)
+
+Arduino sketches, JavaScript and Lua go through one more step first. The board reads the script, writes the same program in Python, and keeps that next to the script so the next start is quick. It also keeps a list of which Python line came from which line of the script, so errors still point to the right place.
 
 ## Starting up and recovering
 

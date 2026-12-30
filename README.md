@@ -1,6 +1,6 @@
 # Cyber Angel
 
-**A website that remote-controls a group of Raspberry Pi Pico 2 W boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. Scripts can also run by the clock, and a board can act as a USB keyboard and mouse.
+**A website that remote-controls a group of Raspberry Pi Pico 2 W and ESP32 boards.** Pick a board, upload a script from a phone or computer, press Run, and watch its output live. Scripts can be Python, Arduino sketches, JavaScript, Lua or DuckyScript. They can also run by the clock, and a Pico, ESP32-S2 or ESP32-S3 can act as a USB keyboard and mouse.
 
 ![The Scripts page: a file list and editor on the right, the board's live console on the left](images/run-python.png)
 
@@ -8,11 +8,11 @@ This page explains what the project does, why I built it and how it works. The s
 
 | | |
 | --- | --- |
-| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W, a small Wi-Fi microcontroller. ESP32-C6 boards are supported too, tested in simulation so far |
+| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W or an ESP32 (classic, S2, S3, C3, C5 or C6), small microcontrollers with Wi-Fi. I use it on a Pico; the ESP32 boards are tested in simulation so far |
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 91 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 258 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -41,8 +41,8 @@ flowchart LR
     end
     subgraph home["Any Wi-Fi network"]
         a["Pico 1"]
-        b["Pico 2"]
-        c["Pico 3"]
+        b["ESP32"]
+        c["Pico 2"]
     end
     pc["Computer it is<br/>plugged into"]
     phone -- "encrypted" --> site
@@ -100,6 +100,24 @@ When a script fails, the console highlights the error with the right line number
 
 ![A failed script, with the Python error highlighted in the console](images/error.png)
 
+### Graphs
+
+When a script prints numbers, the console can draw them while it runs. Every value gets its own line and scale.
+
+![Three values of a running script, drawn as lines above the console](images/graph.png)
+
+### Buttons
+
+A script can ask for its own controls. When it prints `buttons: on, off, blink, speed 1-10`, the console shows three buttons and a slider, and pressing one tells the script. That makes a phone a remote control for whatever the board is wired to.
+
+![A script with three buttons and a slider in the console](images/buttons.png)
+
+### Five languages
+
+Scripts can be Python, Arduino sketches, JavaScript, Lua or keystroke scripts (DuckyScript). The board translates sketches, JavaScript and Lua to Python by itself, so nothing has to be compiled or flashed. Small examples show what each language can do:
+
+![The examples, with buttons to show one language at a time](images/examples.png)
+
 ### Timers
 
 A script can run at a time on chosen days, or again and again. The board keeps its own timers, so they work with every browser closed.
@@ -108,9 +126,15 @@ A script can run at a time on chosen days, or again and again. The board keeps i
 
 ### Several boards
 
-Every board has a name, and the list shows which are online and what they are running. Here one is idle, one is busy and one has just been unplugged.
+Every board has a name, and the list shows which are online and what they are running. Here one is idle, one is busy and one has just been unplugged. One script can also be started on several boards at once.
 
 ![The Picos page with three boards: online, running a script, and offline](images/picos.png)
+
+### Trying the wiring
+
+Before writing a script you can switch a pin, read a button, measure a voltage, or look for connected sensors and screens.
+
+![One pin switched on, and a small screen found on two wires](images/wiring.png)
 
 ### Adding a board
 
@@ -129,6 +153,10 @@ Wi-Fi is handled the way a phone does it: search, join, and remember networks. T
 Every signed-in browser is listed and can be signed out from here. Changing the password signs out all the others.
 
 ![The Account page](images/account.png)
+
+The panel can be dark too, always or when the device is:
+
+![The Scripts page in its dark look, white on black](images/dark.png)
 
 ### On a phone
 
@@ -186,7 +214,7 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-91 automated tests run on top of it. Among other things they:
+258 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
@@ -201,7 +229,8 @@ The whole system can run on one computer without a server or a board. A simulato
 
 - **Wi-Fi:** the board supports 2.4 GHz networks only.
 - **One script at a time** runs on each board.
-- **An ESP32-C6 can't act as a USB keyboard or mouse**, because of how the chip is built. Everything else works the same, but I have only tested it on a simulated board.
+- **Most ESP32 chips can't act as a USB keyboard or mouse**, because of how they are built. The S2 and S3 can. I have only tested ESP32 boards in simulation.
+- **Arduino sketches, JavaScript and Lua** are translated to Python on the board. Most everyday scripts work, but not every feature of those languages does.
 - **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security-design.md#what-it-does-not-protect-against).
 - **DuckyScript 3** features, such as variables and conditions, aren't supported.
 
