@@ -12,7 +12,7 @@ This page explains what the project does, why I built it and how it works. The s
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 325 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 326 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [Boards that talk to each other](#boards-that-talk-to-each-other) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -154,9 +154,9 @@ Wi-Fi is handled the way a phone does it: search, join, and remember networks. T
 
 ### Signed-in devices
 
-Every signed-in browser is listed and can be signed out from here. Changing the password signs out all the others.
+Every signed-in browser is listed and can be signed out from here. Changing the password signs out all the others. This page also shows the whole angel, without the console in front of her.
 
-![The Account page](images/account.png)
+![The Account page, with the whole angel from her wings to the hem of her robe](images/account.png)
 
 The panel can be dark too, always or when the device is:
 
@@ -242,7 +242,7 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-325 automated tests run on top of it. Among other things they:
+326 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
