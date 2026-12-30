@@ -128,6 +128,12 @@ Every board has a name, and the list shows which are online and what they are ru
 
 ![The Picos page with three boards: online, running a script, and offline](images/picos.png)
 
+### Trying the wiring
+
+Before writing a script you can switch a pin, read a button, measure a voltage, or look for connected sensors and screens.
+
+![One pin switched on, and a small screen found on two wires](images/wiring.png)
+
 ### Adding a board
 
 A new board is paired with a code that works once, for 15 minutes. An installer puts the software on the board and trades that code for a key that only this board has.
