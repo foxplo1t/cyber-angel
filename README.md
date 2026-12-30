@@ -24,6 +24,8 @@ More detail: [how it works, step by step](docs/how-it-works.md) and [the securit
 
 **To automate tasks.** A board that can type, click and run scripts at set times can take over small repetitive jobs. It works even on a computer where nothing can be installed, because the computer only sees a keyboard.
 
+**The core idea** came from [aloualou56](https://github.com/aloualou56): host the site locally, on the Pico itself, and be able to run multiple programs from it. The first version of Cyber Angel worked that way. Later I moved the site to a server, so that one page can control several boards.
+
 ## How it works
 
 The boards call the website. Nothing ever calls a board, so there is no router to configure and no port to open at home.
