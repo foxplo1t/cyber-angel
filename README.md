@@ -12,7 +12,7 @@ This page explains what the project does, why I built it and how it works. The s
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 156 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 173 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -104,9 +104,9 @@ When a script prints numbers, the console can draw them while it runs. Every val
 
 ![Three values of a running script, drawn as lines above the console](images/graph.png)
 
-### Four languages
+### Five languages
 
-Scripts can be Python, Arduino sketches, JavaScript or keystroke scripts (DuckyScript). The board translates sketches and JavaScript to Python by itself, so nothing has to be compiled or flashed. Small examples show what each language can do:
+Scripts can be Python, Arduino sketches, JavaScript, Lua or keystroke scripts (DuckyScript). The board translates sketches, JavaScript and Lua to Python by itself, so nothing has to be compiled or flashed. Small examples show what each language can do:
 
 ![The examples, with buttons to show one language at a time](images/examples.png)
 
@@ -196,7 +196,7 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-156 automated tests run on top of it. Among other things they:
+173 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
@@ -212,7 +212,7 @@ The whole system can run on one computer without a server or a board. A simulato
 - **Wi-Fi:** the board supports 2.4 GHz networks only.
 - **One script at a time** runs on each board.
 - **Most ESP32 chips can't act as a USB keyboard or mouse**, because of how they are built. The S2 and S3 can. I have only tested ESP32 boards in simulation.
-- **Arduino sketches and JavaScript** are translated to Python on the board. Most everyday scripts work, but not every feature of those languages does.
+- **Arduino sketches, JavaScript and Lua** are translated to Python on the board. Most everyday scripts work, but not every feature of those languages does.
 - **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security-design.md#what-it-does-not-protect-against).
 - **DuckyScript 3** features, such as variables and conditions, aren't supported.
 
