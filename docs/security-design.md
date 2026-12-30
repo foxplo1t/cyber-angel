@@ -12,7 +12,7 @@ Whoever controls the website can make a board run any script, and a board can ty
 | Someone changes a message | Every message is signed with HMAC-SHA256; a changed one is refused |
 | Someone records a Run and sends it again | Every message carries a random number that works once and a time that expires after 30 seconds |
 | Someone passes off an old answer as a new one | The signature of an answer also covers the question it belongs to |
-| Someone guesses the password | After five wrong tries that address has to wait, longer each time, and there is a limit for everyone together |
+| Someone guesses the password | After five wrong tries that address has to wait, longer each time, and there is a limit for all strangers together. An address that signed in during the last 30 days only has its own limit |
 | Someone steals the database | The password is stored only as a slow, salted hash. The device keys are readable there, so the folder is kept out of reach of the web |
 | A board is lost or stolen | Each board has its own key. Removing the board from the list makes the key useless |
 | A command arrives when nobody expects it | Commands are never kept for a board that is offline |

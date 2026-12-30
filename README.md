@@ -8,11 +8,11 @@ This page explains what the project does, why I built it and how it works. The s
 
 | | |
 | --- | --- |
-| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W, a small Wi-Fi microcontroller. ESP32-C6 boards are supported too, tested in simulation so far |
+| **On the board** | Python (CircuitPython 11) on a Raspberry Pi Pico 2 W, a small Wi-Fi microcontroller. ESP32 boards (classic, S2, S3, C3, C5 and C6) are supported too, tested in simulation so far |
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 91 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 136 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -184,7 +184,7 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-91 automated tests run on top of it. Among other things they:
+136 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
@@ -199,7 +199,8 @@ The whole system can run on one computer without a server or a board. A simulato
 
 - **Wi-Fi:** the board supports 2.4 GHz networks only.
 - **One script at a time** runs on each board.
-- **An ESP32-C6 can't act as a USB keyboard or mouse**, because of how the chip is built. Everything else works the same, but I have only tested it on a simulated board.
+- **Most ESP32 chips can't act as a USB keyboard or mouse**, because of how they are built. The S2 and S3 can. I have only tested ESP32 boards in simulation.
+- **Arduino sketches and JavaScript** are translated to Python on the board. Most everyday scripts work, but not every feature of those languages does.
 - **Plain `http://` protects the messages but not the page itself.** On an untrusted network the page could be swapped for a fake one, so the site should be served over `https://`. [More about this](docs/security-design.md#what-it-does-not-protect-against).
 - **DuckyScript 3** features, such as variables and conditions, aren't supported.
 
