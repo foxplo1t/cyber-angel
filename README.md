@@ -12,7 +12,7 @@ This page explains what the project does, why I built it and how it works. The s
 | **On the server** | PHP 8 and SQLite, with no framework |
 | **In the browser** | Plain JavaScript, CSS and WebGL, built into a single page |
 | **Security** | AES-256, HMAC-SHA256, X25519, one key per device |
-| **Tests** | 326 automated tests that run the real website code against simulated boards and use the page in a real browser |
+| **Tests** | 337 automated tests that run the real website code against simulated boards and use the page in a real browser |
 
 **Contents:** [Why I built it](#why-i-built-it) · [How it works](#how-it-works) · [A tour](#a-tour) · [Boards that talk to each other](#boards-that-talk-to-each-other) · [BadUSB](#badusb-the-board-as-a-keyboard) · [Security](#security) · [Problems I had to solve](#problems-i-had-to-solve) · [Testing](#testing) · [Limits](#limits)
 
@@ -88,7 +88,7 @@ Every screenshot was taken in the project's simulator, which runs the real websi
 
 ### Signing in
 
-One password protects the whole site. The winged figure is ASCII art, drawn live on the graphics card.
+A password protects the whole site, and the owner can invite other people. The winged figure is ASCII art, drawn live on the graphics card.
 
 ![The sign-in screen, white on black](images/sign-in.png)
 
@@ -162,6 +162,12 @@ The panel can be dark too, always or when the device is:
 
 ![The Scripts page in its dark look, white on black](images/dark.png)
 
+### Accounts for other people
+
+The owner invites someone with a link that works once. That person picks a name and a password, and adds their own boards. Nobody sees the boards, scripts or console of anyone else.
+
+![The Account page of the owner, with an invited person and a new invitation link](images/people.png)
+
 ### On a phone
 
 The same page adapts to a phone and can be added to the home screen, where it opens like an app.
@@ -212,6 +218,7 @@ The website can make a board type on a computer, so a stranger must never be abl
 - **Changed messages are refused**, and a recorded message can't be sent a second time.
 - **Every board and browser has its own key.** Removing one ends its access and leaves the others alone.
 - **Passwords are stored only as a hash**, and guessing is slowed down and then blocked.
+- **Accounts are kept apart.** Someone else's board gives the same answer as one that doesn't exist.
 
 ```mermaid
 flowchart LR
@@ -242,11 +249,12 @@ flowchart LR
 
 The whole system can run on one computer without a server or a board. A simulator starts the real website code and several pretend boards that run the real board software.
 
-326 automated tests run on top of it. Among other things they:
+337 automated tests run on top of it. Among other things they:
 
 - change, replay and listen in on messages, to check that these attacks fail
 - cut the connection, and check that nothing is lost or done twice
 - guess passwords until the site locks them out
+- sign in as one person and try everything on another's boards, to check that nothing happens
 - run several boards at once, to check that they never mix
 - compare the encryption with published reference results
 - send a broken update to a board, and check that it recovers by itself
